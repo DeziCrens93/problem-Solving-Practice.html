@@ -1,0 +1,137 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JS Practice — FizzBuzz & Letter Occurrence</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ffb703;--muted:#93a4b6;--success:#2dd4bf}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#051028);color:#e6eef8}
+    .wrap{max-width:980px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;color:var(--accent)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    label{display:block;margin-top:10px;color:var(--muted);font-size:0.95rem}
+    input[type=number],input[type=text]{width:100%;padding:10px;border-radius:8px;border:none;background:#071226;color:#e6eef8}
+    button{background:var(--accent);color:#061223;border:none;padding:10px 12px;border-radius:8px;cursor:pointer;margin-top:10px}
+    pre{background:#071227;padding:12px;border-radius:8px;color:#cfe8ff;overflow:auto}
+    .output{min-height:120px}
+    footer{margin-top:18px;color:var(--muted);font-size:0.9rem}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <rect width="24" height="24" rx="6" fill="#052f2f"></rect>
+        <text x="12" y="16" text-anchor="middle" font-family="Georgia" font-size="12" fill="white">JC</text>
+      </svg>
+      <div>
+        <h1>Caesar Coding Practice</h1>
+        <div style="color:var(--muted)">FizzBuzz and Letter Occurrence interactive demos</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin:0;color:var(--accent)">FizzBuzz</h2>
+        <label for="fbN">Enter n (1..99)</label>
+        <input id="fbN" type="number" min="1" max="99" value="16">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="runFb">Run</button>
+          <button id="runFbConsole">Run & Log</button>
+        </div>
+        <div class="output">
+          <pre id="fbOut">Press Run to see output.</pre>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0;color:var(--accent)">Letter Occurrence</h2>
+        <label for="word">Enter a single word (letters only)</label>
+        <input id="word" type="text" value="BRUTUS">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="runCount">Count</button>
+          <button id="runCountConsole">Count & Log</button>
+        </div>
+        <div class="output">
+          <pre id="countOut">Press Count to see results.</pre>
+        </div>
+      </section>
+    </div>
+
+    <footer>Interactive demos validate input and print <strong>Error</strong> when input is invalid.</footer>
+  </div>
+
+  <script>
+    // FizzBuzz function (spec requirement: n < 100)
+    function fizzBuzz(n) {
+      if (!Number.isInteger(n) || n <= 0 || n >= 100) {
+        return { error: true, message: 'Error' };
+      }
+      const out = [];
+      for (let i = 1; i <= n; i++) {
+        if (i % 3 === 0 && i % 5 === 0) out.push('FizzBuzz');
+        else if (i % 3 === 0) out.push('Fizz');
+        else if (i % 5 === 0) out.push('Buzz');
+        else out.push(String(i));
+      }
+      return { error: false, result: out };
+    }
+
+    // Letter occurrence function (letters only)
+    function letterOccurrence(word) {
+      const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+      if (typeof word !== 'string') return { error: true, message: 'Error' };
+      if (word.length === 0) return { error: false, result: {} };
+      for (const ch of word) {
+        if (!alphabet.includes(ch.toLowerCase())) return { error: true, message: 'Error' };
+      }
+      const counts = {};
+      for (const ch of word) {
+        const l = ch.toLowerCase();
+        counts[l] = (counts[l] || 0) + 1;
+      }
+      return { error: false, result: counts };
+    }
+
+    // UI wiring
+    const fbN = document.getElementById('fbN');
+    const fbOut = document.getElementById('fbOut');
+    document.getElementById('runFb').addEventListener('click', ()=>{
+      const n = parseInt(fbN.value, 10);
+      const res = fizzBuzz(n);
+      if (res.error) fbOut.textContent = res.message;
+      else fbOut.textContent = res.result.join('\n');
+    });
+    document.getElementById('runFbConsole').addEventListener('click', ()=>{
+      const n = parseInt(fbN.value, 10);
+      const res = fizzBuzz(n);
+      if (res.error) { console.error(res.message); fbOut.textContent = res.message; }
+      else { res.result.forEach(line=>console.log(line)); fbOut.textContent = res.result.join('\n'); }
+    });
+
+    const wordIn = document.getElementById('word');
+    const countOut = document.getElementById('countOut');
+    document.getElementById('runCount').addEventListener('click', ()=>{
+      const w = (wordIn.value || '').trim();
+      const res = letterOccurrence(w);
+      if (res.error) countOut.textContent = res.message;
+      else countOut.textContent = JSON.stringify(res.result, null, 2);
+    });
+    document.getElementById('runCountConsole').addEventListener('click', ()=>{
+      const w = (wordIn.value || '').trim();
+      const res = letterOccurrence(w);
+      if (res.error) { console.error(res.message); countOut.textContent = res.message; }
+      else { console.log(res.result); countOut.textContent = JSON.stringify(res.result, null, 2); }
+    });
+
+    // Initialize with default runs
+    document.getElementById('runFb').click();
+    document.getElementById('runCount').click();
+  </script>
+</body>
+</html>
